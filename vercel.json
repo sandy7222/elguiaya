@@ -17,6 +17,8 @@
     { "source": "/app", "destination": "/app.html" },
     { "source": "/app/", "destination": "/app.html" },
     { "source": "/app/(.*)", "destination": "/app.html" },
+    { "source": "/pagar", "destination": "/pagar/index.html" },
+    { "source": "/pagar/", "destination": "/pagar/index.html" },
     { "source": "/seguimiento", "destination": "/seguimiento/index.html" },
     { "source": "/seguimiento/", "destination": "/seguimiento/index.html" },
     { "source": "/cuenta", "destination": "/tienda/index.html" },

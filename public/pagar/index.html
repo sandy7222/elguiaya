@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Reservar el pago del viaje | El Guía YA</title>
+  <style>
+    :root { color-scheme: dark; --fondo: #001f3f; --tarjeta: #0b2239; --texto: #ffffff; --suave: #b3ffffff; --borde: #1fffffff; --ok: #00e676; --error: #ff8a80; --aviso: #ffd54f; --boton: #1565c0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--fondo); color: var(--texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.45; }
+    main { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+    h1 { font-size: 1.35rem; margin: 8px 0 4px; }
+    .resumen { font-size: 1.05rem; font-weight: 600; margin: 4px 0 12px; }
+    .explica { color: #ffffffb3; font-size: .95rem; margin: 0 0 16px; }
+    .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    label { display: block; font-size: .9rem; margin-bottom: 6px; color: #ffffffb3; }
+    input[type=email] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ffffff40; background: #00152a; color: var(--texto); font-size: 1rem; }
+    #aviso-prueba { background: #3d2f00; color: var(--aviso); border: 1px solid #ffd54f66; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; font-weight: 600; }
+    #mensaje { min-height: 1.4em; margin: 12px 0; font-size: 1rem; font-weight: 600; }
+    #mensaje.error { color: var(--error); }
+    #mensaje.ok { color: var(--ok); }
+    .boton { display: inline-block; background: var(--boton); color: #fff; text-decoration: none; padding: 14px 20px; border-radius: 12px; font-weight: 700; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Reservar el pago del viaje</h1>
+    <p class="resumen" id="resumen">Cargando…</p>
+    <div id="aviso-prueba" hidden>CUENTA DE PRUEBA: no se cobra plata real.</div>
+    <p class="explica">Reservamos el monto en tu tarjeta de crédito. <strong>No se cobra ahora</strong>: se cobra recién cuando el viaje empieza. Si el viaje se cancela, la reserva se libera y no pagás nada. Se aceptan Visa, Mastercard, Cabal y American Express.</p>
+    <div class="tarjeta">
+      <label for="correo">Tu correo (para el comprobante)</label>
+      <input id="correo" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.com">
+    </div>
+    <div id="cardPaymentBrick_container"></div>
+    <p id="mensaje" role="alert"></p>
+    <a id="volver" class="boton" href="capitanya://pago/reservado" hidden>Volver a la app</a>
+  </main>
+
+  <script src="https://sdk.mercadopago.com/js/v2"></script>
+  <script>
+    (function () {
+      'use strict';
+      // Dirección pública de las funciones del servidor. No hay ninguna clave en esta página: la clave pública de Mercado Pago
+      // del capitán la entrega el servidor para este ticket, y los datos de la tarjeta los maneja solo el formulario de Mercado Pago.
+      var FUNCIONES = 'https://ymgsxwfwntbqvguvbhoa.supabase.co/functions/v1';
+      var ticket = new URLSearchParams(location.search).get('t') || '';
+      var $ = function (id) { return document.getElementById(id); };
+
+      function mostrar(texto, esError) {
+        var m = $('mensaje');
+        m.textContent = texto; // siempre como texto, nunca como HTML
+        m.className = esError ? 'error' : 'ok';
+      }
+
+      function pesos(n) {
+        return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(Number(n) || 0);
+      }
+
+      async function llamar(nombre, cuerpo) {
+        var datos = {};
+        try {
+          var r = await fetch(FUNCIONES + '/' + nombre, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(cuerpo),
+          });
+          try { datos = await r.json(); } catch (e) { datos = {}; }
+          return { status: r.status, datos: datos };
+        } catch (e) {
+          return { status: 0, datos: { mensaje: 'No pudimos comunicarnos con el servidor. Revisá tu conexión y probá de nuevo.' } };
+        }
+      }
+
+      function volverALaApp(pedidoId) {
+        var enlace = 'capitanya://pago/reservado?pedido_id=' + encodeURIComponent(pedidoId || '');
+        var a = $('volver');
+        a.href = enlace;
+        a.hidden = false;
+        setTimeout(function () { location.href = enlace; }, 1200);
+      }
+
+      // Lo que manda la página son solo el ticket, el token de la tarjeta (que genera Mercado Pago), la marca y el pagador.
+      // El monto, la comisión y el capitán los decide el servidor.
+      function reservar(f) {
+        return new Promise(function (resolve, reject) {
+          var pagador = (f && f.payer) || {};
+          var doc = pagador.identification || {};
+          var correo = String(($('correo').value || pagador.email || '')).trim();
+          if (!correo) {
+            mostrar('Escribí tu correo para poder reservar el pago.', true);
+            reject();
+            return;
+          }
+          llamar('reservar-pago-viaje', {
+            ticket: ticket,
+            token: f.token,
+            payment_method_id: f.payment_method_id,
+            issuer_id: f.issuer_id,
+            email: correo,
+            doc_tipo: doc.type,
+            doc_numero: doc.number,
+          }).then(function (r) {
+            if (r.datos && r.datos.ok) {
+              mostrar('¡Listo! Reservamos el pago. Volvé a la app para ver tu viaje.', false);
+              volverALaApp(r.datos.pedido_id);
+              resolve();
+            } else {
+              mostrar((r.datos && r.datos.mensaje) || 'No se pudo reservar el pago. Probá de nuevo.', true);
+              reject();
+            }
+          });
+        });
+      }
+
+      async function iniciar() {
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ticket)) {
+          $('resumen').textContent = '';
+          mostrar('El link de pago no es válido. Volvé a la app y tocá “Pagar” de nuevo.', true);
+          return;
+        }
+        var r = await llamar('datos-pago-viaje', { ticket });
+        if (r.status !== 200 || !r.datos.public_key) {
+          $('resumen').textContent = '';
+          mostrar(r.datos.mensaje || 'No pudimos cargar el pago. Volvé a la app y tocá “Pagar” de nuevo.', true);
+          return;
+        }
+        $('resumen').textContent = String(r.datos.descripcion || 'Viaje de pesca') + ' · ' + pesos(r.datos.monto);
+        if (r.datos.es_prueba) $('aviso-prueba').hidden = false;
+        if (typeof MercadoPago === 'undefined') {
+          mostrar('No pudimos cargar el formulario de pago de Mercado Pago. Probá de nuevo en un momento.', true);
+          return;
+        }
+        var mp = new MercadoPago(String(r.datos.public_key), { locale: 'es-AR' });
+        await mp.bricks().create('cardPayment', 'cardPaymentBrick_container', {
+          initialization: { amount: Number(r.datos.monto) },
+          customization: {
+            paymentMethods: { minInstallments: 1, maxInstallments: 1 },
+            visual: { style: { theme: 'dark' } },
+          },
+          callbacks: {
+            onReady: function () {},
+            onSubmit: reservar,
+            onError: function () { mostrar('Revisá los datos de la tarjeta y probá de nuevo.', true); },
+          },
+        });
+      }
+
+      iniciar();
+    })();
+  </script>
+</body>
+</html>
