@@ -68,6 +68,15 @@ test('sin claves ni tokens: solo la dirección pública del servidor', () => {
   assert.match(h, /https:\/\/ymgsxwfwntbqvguvbhoa\.supabase\.co\/functions\/v1/);
 });
 
+test('antes de pagar avisa que si no se presenta se cobra el 50 % y el resto se libera', () => {
+  const h = html();
+  assert.match(h, /id="condicion-ausencia"/);
+  assert.match(h, /no te present[aá]s/);
+  assert.match(h, /50 %/);
+  // Tiene que estar ANTES del formulario de la tarjeta, no después.
+  assert.ok(h.indexOf('id="condicion-ausencia"') < h.indexOf('id="correo"'));
+});
+
 test('al terminar vuelve a la app por el enlace profundo, y avisa si es una cuenta de prueba', () => {
   const h = html();
   assert.match(h, /capitanya:\/\/pago\/reservado\?pedido_id=/);

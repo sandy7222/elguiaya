@@ -16,6 +16,7 @@
     .tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
     label { display: block; font-size: .9rem; margin-bottom: 6px; color: #ffffffb3; }
     input[type=email] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ffffff40; background: #00152a; color: var(--texto); font-size: 1rem; }
+    .condicion { background: #3d2f0022; color: #ffffffe6; border: 1px solid #ffd54f99; padding: 10px 12px; border-radius: 10px; margin: 0 0 16px; font-size: .92rem; line-height: 1.35; }
     #aviso-prueba { background: #3d2f00; color: var(--aviso); border: 1px solid #ffd54f66; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; font-weight: 600; }
     #mensaje { min-height: 1.4em; margin: 12px 0; font-size: 1rem; font-weight: 600; }
     #mensaje.error { color: var(--error); }
@@ -30,6 +31,8 @@
     <p class="resumen" id="resumen">Cargando…</p>
     <div id="aviso-prueba" hidden>CUENTA DE PRUEBA: no se cobra plata real.</div>
     <p class="explica">Reservamos el monto en tu tarjeta de crédito. <strong>No se cobra ahora</strong>: se cobra recién cuando el viaje empieza. Si el viaje se cancela, la reserva se libera y no pagás nada. Se aceptan Visa, Mastercard, Cabal y American Express.</p>
+    <!-- REVISAR: abogado. Condición del cobro por ausencia (decisión D4 del dueño): tiene que verse ANTES de pagar. -->
+    <p class="condicion" id="condicion-ausencia"><strong>Importante:</strong> si no te presentás a la hora de salida y el capitán lo marca, se te cobra el 50 % del viaje. El otro 50 % se libera en tu tarjeta.</p>
     <div class="tarjeta">
       <label for="correo">Tu correo (para el comprobante)</label>
       <input id="correo" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.com">
