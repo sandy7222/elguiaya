@@ -45,7 +45,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
     {
       id: 'default-1',
       sender: 'assistant',
-      text: '¡Buenas y santa pique chamigo! Soy **El GuIA**, tu baqueano náutico inteligente de El Guía Ya. 🤖🎣\n\n¿En qué te puedo asesorar hoy? Preguntame sobre la **tabla lunar del pique**, **clima y vientos en el río**, **carnadas y señuelos**, o **requisitos de Prefectura** para navegar seguro en Argentina.',
+      text: '¡Buenas y santa pique chamigo! Soy **El GuIA**, el asistente de pesca de El Guía Ya. 🤖🎣\n\nPreguntame sobre **especies, carnadas, señuelos, equipo y técnicas**. No tengo el clima ni el río en tiempo real. En una emergencia en el agua: **Prefectura 106** o **VHF canal 16**.',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     }
   ]);
@@ -54,13 +54,15 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
 
   // Quick reply prompt helper list
   const quickQuestions = [
-    { label: '🌒 Tabla lunar y pique', prompt: '¿Cómo influye la fase lunar actual en la pesca de dorados y pejerreyes en Argentina?' },
-    { label: '🌊 Estado del Río Paraná', prompt: '¿Cuál es el estado de la altura del río Paraná y recomendaciones de seguridad de Prefectura?' },
-    { label: '🐟 Carnada para Dorado', prompt: '¿Qué carnadas vívas o señuelos rinden mejor para pescar Dorados en Corrientes de día?' },
-    { label: '🛡️ Documentación náutica', prompt: '¿Qué documentación exige Prefectura Naval Argentina para el timonel y embarcaciones deportivas?' }
+    { label: '🌒 Luna y pique', prompt: '¿Cómo suele influir la fase de la luna en la pesca de dorados y pejerreyes?' },
+    { label: '🌬️ Viento y pique', prompt: '¿Cómo suele afectar el viento sur al pique en el Paraná?' },
+    { label: '🐟 Carnada para Dorado', prompt: '¿Qué carnadas vivas o señuelos rinden mejor para pescar dorados de día?' },
+    { label: '🎣 Línea de pejerrey', prompt: '¿Cómo armo una línea para pescar pejerrey?' }
   ];
 
   const chatEndRef = useRef<HTMLDivElement>(null);
+  // Lo firma el servidor: la ventana solo lo guarda y lo devuelve, no puede cambiarlo.
+  const historialRef = useRef<string | undefined>(undefined);
 
   // Auto scroll to chat bottoms
   useEffect(() => {
@@ -82,27 +84,23 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
     setIsLoading(true);
 
     try {
-      const chatHistory = messages.map(msg => ({
-        role: msg.sender === 'user' ? 'user' : 'assistant',
-        text: msg.text
-      }));
-
       const response = await fetch('/api/gemini/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: textToSend, chatHistory })
+        body: JSON.stringify({ prompt: textToSend, historial: historialRef.current })
       });
 
-      if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      // El límite de mensajes y el mensaje muy largo traen su propia explicación.
+      if (!response.ok && !(response.status === 400 || response.status === 429)) {
         throw new Error('Servidor offline o problema de configuración');
       }
-
-      const data = await response.json();
+      if (data.historial) historialRef.current = data.historial;
       
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         sender: 'assistant',
-        text: data.text,
+        text: data.text || data.error,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         sources: data.sources || [],
         engine: data.engine
@@ -115,7 +113,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         sender: 'assistant',
-        text: '¡Chamigo, disculpame! Parece que perdí señal radial con la central en la isla. Revisá la conexión o probá de nuevo en unos minutos. 🧭',
+        text: '¡Chamigo, disculpame! Parece que perdí señal radial con la central en la isla. Revisá la conexión o probá de nuevo en unos minutos. 🧭 Si es una emergencia en el agua, llamá a Prefectura al **106** o por **VHF canal 16**.',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, errorMessage]);
@@ -184,7 +182,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
                   <p className="text-xs font-extrabold text-white leading-none">Asistente El GuIA</p>
                   <span className="text-[7.5px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1 py-0.2 rounded font-extrabold tracking-wide">IA FLOTANTE</span>
                 </div>
-                <p className="text-[9px] text-slate-450 mt-0.5">Clima, Pique y Seguridad de Ríos</p>
+                <p className="text-[9px] text-slate-450 mt-0.5">Pesca, carnadas y equipo</p>
               </div>
             </div>
             <button
@@ -266,7 +264,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
             {isLoading && (
               <div className="flex items-center gap-2 bg-slate-900/60 border border-slate-800 p-3 rounded-xl max-w-[200px]" id="chat-loading">
                 <RefreshCw className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
-                <span className="text-[10px] text-slate-400 font-semibold font-sans">El GuIA está consultando el satélite...</span>
+                <span className="text-[10px] text-slate-400 font-semibold font-sans">El GuIA está pensando...</span>
               </div>
             )}
 
@@ -301,6 +299,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Preguntar a El GuIA sobre la pesca..."
+              maxLength={600}
               className="flex-1 bg-slate-900 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none"
               id="chat-input-field"
             />

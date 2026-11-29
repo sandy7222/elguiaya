@@ -34,7 +34,6 @@ export const piezas = [
     codigo: [
       { repo: 'sandy7222/elguiaya', rama: 'main', archivo: 'api/chat-tienda.js' },
       { repo: 'sandy7222/elguiaya', rama: 'main', archivo: 'api/gemini/assistant.js' },
-      { repo: 'sandy7222/elguiaya', rama: 'main', archivo: 'server.ts' },
     ],
   },
   {

@@ -46,16 +46,9 @@ for (const [archivo, callGroq, tope] of [['api/chat-tienda.js', groqChatTienda, 
   });
 }
 
-test('server.ts (el servidor para probar en la PC) usa el mismo respaldo', () => {
-  const codigo = leer('server.ts');
-  assert.match(codigo, /model: 'openai\/gpt-oss-120b'/);
-  assert.match(codigo, /reasoning_effort: 'low'/);
-  assert.match(codigo, /max_completion_tokens: 2048/);
-});
-
 test('ningún archivo del sitio usa un modelo que Groq ya retiró', () => {
   const retirados = new Set(RETIROS_GROQ.map((r) => r.modelo));
-  for (const archivo of ['api/chat-tienda.js', 'api/gemini/assistant.js', 'server.ts']) {
+  for (const archivo of ['api/chat-tienda.js', 'api/gemini/assistant.js']) {
     const usados = [...modelosEnCodigo(leer(archivo), retirados)];
     assert.deepEqual(usados, [], `${archivo} usa un modelo retirado: ${usados.join(', ')}`);
   }
