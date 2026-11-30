@@ -17,6 +17,9 @@
     label { display: block; font-size: .9rem; margin-bottom: 6px; color: #ffffffb3; }
     input[type=email] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ffffff40; background: #00152a; color: var(--texto); font-size: 1rem; }
     .condicion { background: #3d2f0022; color: #ffffffe6; border: 1px solid #ffd54f99; padding: 10px 12px; border-radius: 10px; margin: 0 0 16px; font-size: .92rem; line-height: 1.35; }
+    .condicion ul, ul.explica { padding-left: 20px; }
+    .condicion ul { margin: 6px 0 0; }
+    li { margin-bottom: 6px; }
     #aviso-prueba { background: #3d2f00; color: var(--aviso); border: 1px solid #ffd54f66; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; font-weight: 600; }
     #mensaje { min-height: 1.4em; margin: 12px 0; font-size: 1rem; font-weight: 600; }
     #mensaje.error { color: var(--error); }
@@ -30,9 +33,23 @@
     <h1>Reservar el pago del viaje</h1>
     <p class="resumen" id="resumen">Cargando…</p>
     <div id="aviso-prueba" hidden>CUENTA DE PRUEBA: no se cobra plata real.</div>
-    <p class="explica">Reservamos el monto en tu tarjeta de crédito. <strong>No se cobra ahora</strong>: se cobra recién cuando el viaje empieza. Si el viaje se cancela, la reserva se libera y no pagás nada. Se aceptan Visa, Mastercard, Cabal y American Express.</p>
-    <!-- REVISAR: abogado. Condición del cobro por ausencia (decisión D4 del dueño): tiene que verse ANTES de pagar. -->
-    <p class="condicion" id="condicion-ausencia"><strong>Importante:</strong> si no te presentás a la hora de salida y el capitán lo marca, se te cobra el 50 % del viaje. El otro 50 % se libera en tu tarjeta.</p>
+    <!-- REVISAR: abogado. Texto del cobro y de la cancelación (aprobado por el dueño el 2026-11-29): es el mismo de la pantalla
+         "Reservar el pago" de la app. Si cambia lo que cobra el servidor, se cambian los dos. -->
+    <p class="explica">Reservamos el monto en tu tarjeta de crédito. <strong>No se cobra ahora</strong>: se cobra 1 hora después de la hora de salida, salvo en los casos de abajo. Se aceptan Visa, Mastercard, Cabal y American Express.</p>
+    <!-- REVISAR: abogado. Condiciones del cobro del 50 % (decisión D4 y del 2026-11-06): tienen que verse ANTES de pagar. -->
+    <div class="condicion" id="condicion-ausencia">
+      <strong>Importante:</strong> se te cobra el 50 % del viaje en estos dos casos, y el otro 50 % se libera en tu tarjeta:
+      <ul>
+        <li>si cancelás cuando faltan menos de 24 horas para la salida y no es por el clima (ese cobro se hace al cancelar, sin esperar al viaje);</li>
+        <li>si no te presentás a la hora de salida y el capitán lo marca.</li>
+      </ul>
+    </div>
+    <!-- REVISAR: abogado. -->
+    <ul class="explica">
+      <li>Si cancelás con más de 24 horas de anticipación, la reserva se libera.</li>
+      <li>Si cancelás por mal clima (desde 24 horas antes hasta 1 hora después de la salida), la reserva se libera entera: se te cobra $0.</li>
+      <li>Antes de la salida podés pedir un cambio de fecha sin costo; el capitán tiene que aceptarlo y hay un máximo de cambios por viaje. Si lo pedís con menos de 24 horas y el capitán lo rechaza o lo deja vencer, podés cancelar sin que se te cobre.</li>
+    </ul>
     <div class="tarjeta">
       <label for="correo">Tu correo (para el comprobante)</label>
       <input id="correo" type="email" autocomplete="email" inputmode="email" placeholder="nombre@correo.com">

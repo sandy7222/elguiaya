@@ -77,6 +77,47 @@ test('antes de pagar avisa que si no se presenta se cobra el 50 % y el resto se 
   assert.ok(h.indexOf('id="condicion-ausencia"') < h.indexOf('id="correo"'));
 });
 
+// Texto aprobado por el dueño el 2026-11-29: coincide con la política de pago y cancelación (AGENTS.md de la app) y con lo que cobra
+// el servidor. El mismo texto está en la pantalla «Reservar el pago» de la app.
+// Solo lo que se ve antes de la tarjeta, sin etiquetas ni comentarios.
+const visibleAntes = () => html().split('<body>')[1].split('id="correo"')[0]
+  .replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+test('antes de pagar ya no promete que cualquier cancelación sale sin pagar, y no dice «gratis»', () => {
+  const t = visibleAntes();
+  assert.ok(!t.includes('no pagás nada'));
+  assert.ok(!t.includes('Si el viaje se cancela'));
+  assert.ok(!t.includes('cuando el viaje empieza'));
+  assert.ok(!/gratis/i.test(html()));
+});
+
+test('antes de pagar dice cuándo se cobra y los dos casos del 50 %', () => {
+  const t = visibleAntes();
+  for (const frase of [
+    'No se cobra ahora : se cobra 1 hora después de la hora de salida, salvo en los casos de abajo.',
+    'se te cobra el 50 % del viaje en estos dos casos, y el otro 50 % se libera en tu tarjeta',
+    'si cancelás cuando faltan menos de 24 horas para la salida y no es por el clima',
+    'ese cobro se hace al cancelar, sin esperar al viaje',
+    'si no te presentás a la hora de salida y el capitán lo marca',
+  ]) {
+    assert.ok(t.includes(frase), `falta: ${frase}`);
+  }
+});
+
+test('antes de pagar dice qué pasa con más de 24 h, con mal clima y con el cambio de fecha, después de lo que cuesta', () => {
+  const t = visibleAntes();
+  for (const frase of [
+    'Si cancelás con más de 24 horas de anticipación, la reserva se libera.',
+    'Si cancelás por mal clima (desde 24 horas antes hasta 1 hora después de la salida), la reserva se libera entera: se te cobra $0.',
+    'Antes de la salida podés pedir un cambio de fecha sin costo; el capitán tiene que aceptarlo y hay un máximo de cambios por viaje.',
+    'Si lo pedís con menos de 24 horas y el capitán lo rechaza o lo deja vencer, podés cancelar sin que se te cobre.',
+  ]) {
+    assert.ok(t.includes(frase), `falta: ${frase}`);
+  }
+  assert.ok(t.indexOf('se te cobra el 50 %') < t.indexOf('con más de 24 horas de anticipación'));
+  assert.match(html(), /<!-- REVISAR: abogado/);
+});
+
 test('al terminar vuelve a la app por el enlace profundo, y avisa si es una cuenta de prueba', () => {
   const h = html();
   assert.match(h, /capitanya:\/\/pago\/reservado\?pedido_id=/);
