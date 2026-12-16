@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Contraseña nueva · El Guía YA</title>
+<style>
+body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#eef2f6;color:#16263d}
+main{max-width:420px;margin:24px auto;background:#fff;border-radius:14px;overflow:hidden}
+header{background:#010614;padding:14px 12px}
+header img{display:block;width:100%;height:auto}
+section{padding:24px 28px 30px}
+h1{margin:0 0 12px;font-size:22px;color:#0a1f44}
+label{display:block;font-weight:600;margin:14px 0 4px}
+input[type=password],input[type=text]{box-sizing:border-box;width:100%;font:inherit;padding:11px 12px;border:1px solid #b8c4d4;border-radius:9px}
+.ver{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px}
+button{width:100%;margin-top:18px;font:inherit;font-weight:700;color:#fff;background:#00727f;border:0;border-radius:10px;padding:14px;cursor:pointer}
+button:disabled{opacity:.6}
+#aviso{margin:14px 0 0;color:#b3261e;font-weight:600}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="/logo-correo.jpg" alt="El Guía YA" width="520" height="164"></header>
+  <section id="form" hidden>
+    <h1>Elegí tu contraseña nueva</h1>
+    <form id="f">
+      <label for="p1">Contraseña nueva</label>
+      <input id="p1" type="password" autocomplete="new-password" required>
+      <label for="p2">Repetila</label>
+      <input id="p2" type="password" autocomplete="new-password" required>
+      <label class="ver"><input id="ver" type="checkbox"> Mostrar lo que escribo</label>
+      <button id="boton">Guardar contraseña</button>
+      <p id="aviso" role="alert"></p>
+    </form>
+  </section>
+  <section id="listo" hidden>
+    <h1>¡Listo! Ya cambiaste tu contraseña</h1>
+    <p>Abrí la app El Guía YA y entrá con la contraseña nueva.</p>
+  </section>
+  <section id="invalido" hidden>
+    <h1>Este enlace no sirve</h1>
+    <p>Venció o ya se usó. En la app tocá <strong>¿Olvidaste tu contraseña?</strong> para recibir uno nuevo.</p>
+    <p>Si seguís sin poder entrar, escribinos a <a href="mailto:hola@elguiaya.com">hola@elguiaya.com</a>.</p>
+  </section>
+  <noscript><section>Para cambiar la contraseña hay que activar JavaScript en el navegador.</section></noscript>
+</main>
+<script type="module">
+import { leerEnlace, validar, crearCambio } from '/nueva-contrasena/logica.js';
+
+const $ = (id) => document.getElementById(id);
+const mostrar = (id) => ['form', 'listo', 'invalido'].forEach((s) => { $(s).hidden = s !== id; });
+
+const codigo = leerEnlace(location.hash);
+history.replaceState(null, '', location.pathname); // El código no queda a la vista ni en el historial.
+const cambiar = crearCambio({
+  fetch: (u, o) => fetch(u, o),
+  url: 'https://ymgsxwfwntbqvguvbhoa.supabase.co',
+  clave: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InltZ3N4d2Z3bnRicXZndXZiaG9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc3ODgxMzQsImV4cCI6MjA5MzM2NDEzNH0.ZT2xlCIAnSyr_tR9qZAKIB7QAVQjJO2Jv0cwb51f1Uw', // clave pública (anon), la misma que lleva la app
+});
+mostrar(codigo ? 'form' : 'invalido');
+
+$('ver').addEventListener('change', (e) => { $('p1').type = $('p2').type = e.target.checked ? 'text' : 'password'; });
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const error = validar($('p1').value, $('p2').value);
+  $('aviso').textContent = error || '';
+  if (error) return;
+  $('boton').disabled = true;
+  const r = await cambiar(codigo, $('p1').value);
+  $('boton').disabled = false;
+  if (r.ok) mostrar('listo');
+  else if (r.vencido) mostrar('invalido');
+  else $('aviso').textContent = r.mensaje;
+});
+</script>
+</body>
+</html>
