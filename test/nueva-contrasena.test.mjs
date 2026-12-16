@@ -63,7 +63,15 @@ test('la página existe, tiene su ruta y no llama a sitios ajenos al cargar', ()
   assert.ok(existsSync(ruta));
   const html = readFileSync(ruta, 'utf8');
   assert.match(html, /name="referrer" content="no-referrer"/);
-  assert.doesNotMatch(html, /(src|href)="https?:\/\/(?!www\.elguiaya\.com)/);
+  assert.doesNotMatch(html, /(src|href)="https?:\/\/(?!(www|app)\.elguiaya\.com)/);
   const rutas = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url))).rewrites.map((r) => r.source);
   assert.ok(rutas.indexOf('/nueva-contrasena') >= 0 && rutas.indexOf('/nueva-contrasena') < rutas.indexOf('/(.*)'));
+});
+
+test('al terminar (y si el enlace no sirve) hay un enlace chico para volver al inicio', () => {
+  const html = readFileSync(new URL('../public/nueva-contrasena/index.html', import.meta.url), 'utf8');
+  for (const id of ['listo', 'invalido']) {
+    const seccion = html.slice(html.indexOf(`id="${id}"`)).split('</section>')[0];
+    assert.match(seccion, /class="inicio"><a href="https:\/\/app\.elguiaya\.com">Volver al inicio<\/a>/);
+  }
 });

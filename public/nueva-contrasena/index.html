@@ -19,6 +19,8 @@ input[type=password],input[type=text]{box-sizing:border-box;width:100%;font:inhe
 button{width:100%;margin-top:18px;font:inherit;font-weight:700;color:#fff;background:#00727f;border:0;border-radius:10px;padding:14px;cursor:pointer}
 button:disabled{opacity:.6}
 #aviso{margin:14px 0 0;color:#b3261e;font-weight:600}
+.inicio{margin:18px 0 0;font-size:13px;text-align:center}
+.inicio a{color:#00727f}
 [hidden]{display:none}
 </style>
 </head>
@@ -40,11 +42,13 @@ button:disabled{opacity:.6}
   <section id="listo" hidden>
     <h1>¡Listo! Ya cambiaste tu contraseña</h1>
     <p>Abrí la app El Guía YA y entrá con la contraseña nueva.</p>
+    <p class="inicio"><a href="https://app.elguiaya.com">Volver al inicio</a></p>
   </section>
   <section id="invalido" hidden>
     <h1>Este enlace no sirve</h1>
     <p>Venció o ya se usó. En la app tocá <strong>¿Olvidaste tu contraseña?</strong> para recibir uno nuevo.</p>
     <p>Si seguís sin poder entrar, escribinos a <a href="mailto:hola@elguiaya.com">hola@elguiaya.com</a>.</p>
+    <p class="inicio"><a href="https://app.elguiaya.com">Volver al inicio</a></p>
   </section>
   <noscript><section>Para cambiar la contraseña hay que activar JavaScript en el navegador.</section></noscript>
 </main>
