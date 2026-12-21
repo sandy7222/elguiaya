@@ -155,7 +155,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
             <span className="absolute top-2 right-4 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-slate-950 animate-ping z-20" />
             <span className="absolute top-2 right-4 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-slate-950 z-20" title="En línea" />
             
-            <FloatingRobot size={240} />
+            <FloatingRobot size={84} />
           </div>
 
           <span className="mt-1 text-[11px] text-slate-300 font-bold bg-slate-950/80 px-2.5 py-1 rounded-full border border-slate-800/80 group-hover:border-emerald-500/40 transition-colors uppercase tracking-wider select-none shadow">
