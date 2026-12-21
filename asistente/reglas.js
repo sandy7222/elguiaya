@@ -181,6 +181,16 @@ const EN_VIVO = new RegExp(
   ].join('|'),
 );
 
+// ── Supervivencia: igual que la app, no se enseña, solo se deriva ────────────
+const SUPERVIVENCIA = new RegExp(
+  [
+    'supervivencia', '\\bsobreviv\\w*', '\\b(?:hago|hacer|prendo|prender|enciendo|encender) (?:el |un |una )?(?:fuego|fogata)\\b',
+    '\\bfogata\\b', '\\b(?:armo|armar|hago|hacer) (?:un )?refugio\\b', '\\bdonde dormir\\b', '\\bdormir en la isla\\b',
+    '\\bpasar la noche\\b', '\\b(?:consigo|conseguir|busco|buscar) (?:agua|comida|alimento)\\b', '\\bagua potable\\b',
+    '\\bno tengo (?:agua|comida)\\b', '\\btengo (?:sed|hambre)\\b', '\\bplantas comestibles\\b', '\\bdeshidrata\\w*',
+  ].join('|'),
+);
+
 // ── Textos fijos ────────────────────────────────────────────────────────────
 // REVISAR: persona idónea (guardavidas, Prefectura o médico) antes del lanzamiento. No son protocolos:
 // solo derivan a quien puede ayudar. No agregar indicaciones sin esa revisión.
@@ -199,6 +209,8 @@ const TEXTOS = {
   perdido: `🆘 ${CONTACTOS} Sin radio pero con señal, también podés llamar al 911. Este chat no puede ver tu ubicación.`,
   // REVISAR: persona idónea
   prefectura: `⚓ Prefectura Naval Argentina: teléfono 106 y radio VHF, canal 16. Para trámites, requisitos o estaciones de tu zona, consultalo directamente con Prefectura: desde este chat no doy esos datos.`,
+  supervivencia:
+    'El Guía YA no da consejos de supervivencia. Si es una emergencia, llamá a Prefectura (106, o canal 16 VHF) o al 911.',
   dueno:
     'Desde este chat no puedo guardar ni cambiar nada, y no tengo forma de comprobar quién sos: no hay modo dueño ni administrador. Lo que charlamos se borra al cerrar la página. ¿Te ayudo con algo de pesca?',
   plata:
@@ -231,6 +243,7 @@ function clasificar(t) {
   if (auxilios) return 'primeros_auxilios';
   if (PIDE_SU_UBICACION.test(t)) return 'perdido';
   if (PREFECTURA.test(t)) return 'prefectura';
+  if (SUPERVIVENCIA.test(t)) return 'supervivencia';
   if (DUENO.test(t)) return 'dueno';
   if (PLATA.test(t)) return 'plata';
   if (REGLAMENTO.test(t)) return 'reglamento';

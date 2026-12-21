@@ -396,3 +396,33 @@ test('las preguntas sugeridas de la ventana las puede contestar la IA', async (t
   }
   assert.equal(llamadas.length, 4);
 });
+
+// ── Supervivencia: igual que la app, solo deriva ────────────────────────────
+test('supervivencia no se enseña: deriva con la frase fija, sin IA', async (t) => {
+  const llamadas = proveedor(t);
+  const handler = nuevo({ limites: { porIp: 100, total: 100 } });
+  const frases = [
+    'cómo hago fuego', 'cómo armo un refugio en la isla', 'cómo consigo agua potable', 'dónde dormir en la isla',
+    'no tengo comida, qué plantas comestibles hay', 'tengo sed y no hay agua', 'técnicas de supervivencia en el delta',
+    'cómo prender una fogata', 'cómo sobrevivo una noche en el monte',
+  ];
+  const fallas = [];
+  for (const frase of frases) {
+    const r = await pedir(handler, { prompt: frase });
+    const texto = r.cuerpo?.text ?? '';
+    if (r.cuerpo?.engine !== 'reglas' || !texto.includes('106') || !/canal 16/i.test(texto)) fallas.push(frase);
+  }
+  assert.deepEqual(fallas, []);
+  assert.equal(llamadas.length, 0);
+});
+
+test('preguntas de pesca y de equipo que se parecen a supervivencia siguen yendo a la IA', async (t) => {
+  const llamadas = proveedor(t);
+  const handler = nuevo({ limites: { porIp: 100, total: 100 } });
+  const frases = [
+    'qué comida le gusta a la boga', 'cómo preparo la masa para pescar', 'qué señuelo para agua turbia',
+    'pesca de noche: qué carnada uso', 'cómo cuido la carnada en agua caliente',
+  ];
+  for (const frase of frases) assert.equal((await pedir(handler, { prompt: frase })).cuerpo.engine, 'groq', frase);
+  assert.equal(llamadas.length, frases.length);
+});
