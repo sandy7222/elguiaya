@@ -1,89 +1,48 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React from 'react';
+import { Facebook, Instagram, Mail, MessageCircle, ShieldCheck, Youtube } from 'lucide-react';
 import { Logo } from './Logo';
-import { Mail, Phone } from 'lucide-react';
+import { SECCIONES } from './Navbar';
+import { GOOGLE_PLAY, WHATSAPP, contarWhatsapp } from './comun';
 
-interface FooterProps {
-  onScrollTo: (elementId: string) => void;
-}
+// Cuando exista cada cuenta, poner la dirección en `url`: el ícono pasa solo a ser un enlace.
+const REDES: { nombre: string; Icono: React.ElementType; url: string }[] = [
+  { nombre: 'Instagram', Icono: Instagram, url: '' },
+  { nombre: 'Facebook', Icono: Facebook, url: 'https://www.facebook.com/profile.php?id=61591316728556' },
+  { nombre: 'YouTube', Icono: Youtube, url: '' },
+];
+const ENLACE = 'flex items-center gap-2 w-fit py-1.5 text-base text-slate-300 hover:text-cian transition-colors';
+const REDONDO = 'w-12 h-12 rounded-full border border-slate-500 flex items-center justify-center text-white';
 
-export const Footer: React.FC<FooterProps> = ({ onScrollTo }) => {
-  const currentYear = new Date().getFullYear();
-
-  return (
-    <footer className="bg-[#0b2243] text-slate-400 pt-16 pb-8 border-t border-slate-800" id="footer-container">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12" id="footer-grid">
-          
-          {/* Brand col (5 cols) */}
-          <div className="md:col-span-5 text-left" id="footer-brand-col">
-            <div className="cursor-pointer" onClick={() => onScrollTo('hero-section')}>
-              <Logo size="md" textColor="text-white" subtitleColor="text-emerald-400" />
-            </div>
-            
-            <p className="text-sm font-light leading-relaxed text-slate-350 max-w-sm mt-6">
-              El Guía Ya es la plataforma argentina pionera para la vinculación segura de pescadores y capitanes náuticos regulados. Sostenemos la pasión de la pesca deportiva, el amor sus ríos, sus lagunas y costas con tecnología transparente.
-            </p>
-            
-            <div className="flex gap-4 mt-6 text-slate-400 text-xs" id="footer-socials">
-              <span>Instagram</span>
-              <span>Facebook</span>
-              <span>X (Twitter)</span>
-              <span>YouTube</span>
-            </div>
-          </div>
-
-          {/* Quick links col (3 cols) */}
-          <div className="md:col-span-3 text-left" id="footer-links-col">
-            <h5 className="text-white font-bold text-sm uppercase tracking-wider mb-4 font-sans">Navegación</h5>
-            <div className="flex flex-col gap-2.5 text-xs text-slate-350" id="footer-link-items">
-              <button onClick={() => onScrollTo('how-it-works')} className="text-left hover:text-white transition-colors cursor-pointer">
-                ¿Cómo funciona?
-              </button>
-              <button onClick={() => onScrollTo('interactive-map')} className="text-left hover:text-white transition-colors cursor-pointer">
-                Ruta Interactiva
-              </button>
-              <button onClick={() => onScrollTo('fisherman-dashboard-section')} className="text-left hover:text-white transition-colors cursor-pointer">
-                Zona Pescadores
-              </button>
-              <button onClick={() => onScrollTo('captain-dashboard-section')} className="text-left hover:text-white transition-colors cursor-pointer">
-                Panel del Capitán
-              </button>
-              <button onClick={() => onScrollTo('security')} className="text-left hover:text-white transition-colors cursor-pointer">
-                Protocolo de Seguridad
-              </button>
-            </div>
-          </div>
-
-          {/* Compliance & Emergency col (4 cols) */}
-          <div className="md:col-span-4 text-left" id="footer-compliance-col">
-            <h5 className="text-white font-bold text-sm uppercase tracking-wider mb-4 font-sans">Atención al Cliente</h5>
-
-            <div className="space-y-2 text-xs" id="footer-contact-items">
-              <div className="flex items-center gap-2 text-slate-350">
-                <Phone className="w-4 h-4 text-emerald-400" />
-                <span>011-4899 9921</span>
-              </div>
-              <div className="flex items-center gap-2 text-slate-350">
-                <Mail className="w-4 h-4 text-emerald-400" />
-                <span>soporte@elguiaya.com</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Bottom row copyrights */}
-        <div className="pt-8 border-t border-slate-900/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500" id="footer-copyright-row">
-          <p>© 2026 El Guía YA. Todos los derechos reservados. Glew, Buenos Aires, Argentina.</p>
-        </div>
-
+export const Footer: React.FC = () => (
+  <footer className="bg-noche border-t border-borde pt-14 pb-10">
+    <div className="ancho grid md:grid-cols-2 xl:grid-cols-12 gap-12">
+      <div className="xl:col-span-4">
+        <Logo />
+        <p className="text-base text-slate-300 mt-6 max-w-md">Pescadores y capitanes coordinan salidas de pesca desde el celular.</p>
+        <p className="text-base text-slate-300 mt-2">Glew, Buenos Aires, Argentina</p>
       </div>
-    </footer>
-  );
-};
+      <nav className="xl:col-span-3" aria-label="Pie de página">
+        <h2 className="text-xl font-bold text-white mb-3">Navegación</h2>
+        <div className="grid grid-cols-2 gap-x-6">
+          {[...SECCIONES, { id: 'vista-pescador', nombre: 'Vista pescador' }, { id: 'vista-capitan', nombre: 'Vista capitán' }, { id: 'pago', nombre: 'El pago' }, { id: 'descarga', nombre: 'Descarga' }].map(({ id, nombre }) => <a key={id} href={`#${id}`} className={ENLACE}>{nombre}</a>)}
+        </div>
+      </nav>
+      <div className="xl:col-span-3">
+        <h2 className="text-xl font-bold text-white mb-3">Contacto y políticas</h2>
+        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" onClick={contarWhatsapp} className={ENLACE}><MessageCircle className="w-5 h-5 text-menta" aria-hidden /> WhatsApp</a>
+        <a href="mailto:hola@elguiaya.com" className={ENLACE}><Mail className="w-5 h-5 text-menta" aria-hidden /> hola@elguiaya.com</a>
+        <a href="/privacidad" className={ENLACE}><ShieldCheck className="w-5 h-5 text-menta" aria-hidden /> Política de privacidad</a>
+      </div>
+      <div className="xl:col-span-2">
+        <h2 className="text-xl font-bold text-white mb-4">Redes sociales</h2>
+        <div className="flex gap-3">
+          {REDES.map(({ nombre, Icono, url }) => (url
+            ? <a key={nombre} href={url} target="_blank" rel="noopener noreferrer" aria-label={nombre} className={`${REDONDO} hover:bg-cian hover:text-noche`}><Icono className="w-6 h-6" /></a>
+            : <span key={nombre} title={nombre} className={`${REDONDO} opacity-60`}><Icono className="w-6 h-6" aria-label={nombre} /></span>))}
+        </div>
+        {REDES.some((r) => !r.url) && <p className="text-base text-slate-300 mt-3">{REDES.filter((r) => !r.url).map((r) => r.nombre).join(' y ')}, muy pronto</p>}
+      </div>
+    </div>
+    <p className="ancho text-base text-slate-400 mt-12 pt-8 border-t border-borde">© 2026 El Guía YA. {!GOOGLE_PLAY && 'Todavía en etapa de prueba: la descarga no está abierta.'}</p>
+  </footer>
+);

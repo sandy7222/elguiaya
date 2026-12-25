@@ -1,1 +1,34 @@
 @import "tailwindcss";
+
+@font-face { font-family: Outfit; src: url(/pagina/outfit.woff) format('woff'); font-weight: 100 900; font-display: swap; }
+
+@theme {
+  --font-sans: Outfit, ui-sans-serif, system-ui, sans-serif;
+  --color-noche: #070e1a;
+  --color-agua: #0b1f38;
+  --color-tarjeta: #101d30;
+  --color-borde: #26394f;
+  --color-cian: #00e5ff;
+  --color-menta: #4edea3;
+  --color-ambar: #ffc681;
+}
+
+/* Letra base de 16 px; recién crece en pantallas de más de 1920. */
+html { font-size: max(16px, 0.8333vw); scroll-behavior: smooth; scroll-padding-top: 4rem; background: #070e1a; }
+
+/* Los botones flotantes tienen lugar propio y nunca pisan el contenido:
+   en computadora, un margen a cada lado; en pantallas chicas, una barra abajo. */
+:root { --margen: 1rem; --barra-abajo: 4rem; }
+@media (min-width: 64rem) { :root { --margen: 6.25rem; --barra-abajo: 0rem; } }
+.ancho { width: min(100% - 2 * var(--margen), 110rem); margin-inline: auto; }
+body { padding-bottom: var(--barra-abajo); }
+.flotante { width: 50%; height: var(--barra-abajo); }
+@media (min-width: 64rem) { .flotante { width: var(--margen); height: auto; bottom: 1rem; } }
+.globito { opacity: 0; }
+.group:hover .globito { opacity: 1; }
+:focus-visible { outline: 3px solid #00e5ff; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -7,7 +7,7 @@ import React from 'react';
 import { trackVisit } from '../utils/trackVisit';
 
 const WHATSAPP_NUMBER = '5491171548464';
-const DEFAULT_MESSAGE = '¡Hola! Quiero más información sobre El Guía Ya.';
+const DEFAULT_MESSAGE = '¡Hola! Quiero más información sobre El Guía YA.';
 
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(DEFAULT_MESSAGE)}`;
 
@@ -27,25 +27,15 @@ export const WhatsAppButton: React.FC = () => {
     <button
       type="button"
       onClick={handleClick}
-      className="fixed bottom-6 left-6 z-50 group flex items-center gap-3 cursor-pointer border-0 bg-transparent p-0"
       id="whatsapp-float-button"
       title="Hablar por WhatsApp"
       aria-label="Hablar por WhatsApp"
+      className="flotante fixed bottom-0 left-0 z-40 flex items-center justify-center gap-2 cursor-pointer max-lg:bg-[#25D366] text-[#00291b] text-base font-bold"
     >
-      {/* Tooltip label on hover (desktop) */}
-      <div className="hidden md:block bg-slate-900 border border-slate-800 text-emerald-400 font-extrabold text-[11px] px-3 py-1.5 rounded-xl shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 select-none order-1">
-        ¡Hablanos por WhatsApp!
-      </div>
-
-      <div className="relative hover:scale-110 active:scale-95 transition-all duration-300 order-0">
-        {/* Active signal ping indicator */}
-        <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-slate-950 animate-ping z-20" />
-        <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-slate-950 z-20" title="En línea" />
-
-        <div className="w-16 h-16 rounded-full bg-[#25D366] flex items-center justify-center shadow-2xl shadow-black/40 border border-white/10">
-          <WhatsAppIcon className="w-8 h-8 text-white" />
-        </div>
-      </div>
+      <span className="lg:w-14 lg:h-14 lg:rounded-full lg:bg-[#25D366] flex items-center justify-center lg:shadow-xl lg:shadow-black/40 transition-transform lg:hover:scale-110">
+        <WhatsAppIcon className="w-7 h-7 lg:w-8 lg:h-8 lg:text-white" />
+      </span>
+      <span className="lg:hidden">WhatsApp</span>
     </button>
   );
 };

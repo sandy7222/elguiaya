@@ -75,7 +75,7 @@ test('dice que está en prueba, muestra Prefectura, WhatsApp, privacidad y la ti
 
 test('usa las capturas reales de los dos menús y el escudo vigente', () => {
   const texto = codigo();
-  for (const imagen of ['/capturas/pescador-1.jpg', '/capturas/pescador-2.jpg', '/capturas/capitan-1.jpg', '/escudo-guia-ya.png']) {
+  for (const imagen of ['/pagina/app-inicio.webp', '/capturas/pescador-2.jpg', '/capturas/capitan-1.jpg', '/escudo-guia-ya.png']) {
     assert.ok(texto.includes(imagen), `no usa ${imagen}`);
     assert.ok(existsSync(join(raiz, 'public', imagen)), `falta public${imagen}`);
     assert.ok(statSync(join(raiz, 'public', imagen)).size < 200_000, `${imagen} pesa demasiado`);
@@ -89,9 +89,52 @@ test('sigue poco expuesta: en español y pidiendo a los buscadores que no la mue
   assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
 });
 
-test('el robot no tapa la página y hay un solo botón de WhatsApp fijo como máximo', () => {
+// El botón flotante de WhatsApp volvió a pedido del dueño (2026-12-25): uno solo, y del lado opuesto al robot.
+test('el robot no tapa la página y hay un solo botón de WhatsApp fijo, del otro lado', () => {
   const chat = leer('src/components/SmartFishingAssistant.tsx');
   const tamano = Number(chat.match(/<FloatingRobot size=\{(\d+)\} \/>/)?.[1]);
   assert.ok(tamano > 0 && tamano <= 100, `robot de ${tamano}px`);
-  assert.doesNotMatch(codigo(), /whatsapp-float-button/);
+  assert.equal(codigo().match(/whatsapp-float-button/g)?.length, 1);
+  assert.match(leer('src/components/WhatsAppButton.tsx'), /flotante fixed bottom-0 left-0/);
+  assert.match(chat, /flotante group fixed bottom-0 right-0/);
+});
+
+test('el menú tiene las seis secciones pedidas y cada botón lleva a una que existe', () => {
+  const texto = codigo();
+  for (const nombre of ['Inicio', 'Cómo funciona', 'Mapa', 'Chat El GuIA', 'Seguridad', 'Tienda']) assert.ok(texto.includes(`nombre: '${nombre}'`), `falta ${nombre}`);
+  const ids = new Set([...texto.matchAll(/<section id="([^"]+)"/g)].map((m) => m[1]));
+  const destinos = [...texto.matchAll(/href="#([^"]+)"|\{ id: '([^']+)', nombre:/g)].map((m) => m[1] ?? m[2]);
+  assert.ok(destinos.length >= 9);
+  for (const d of destinos) assert.ok(ids.has(d), `el botón a #${d} no lleva a ninguna sección`);
+});
+
+test('las demostraciones avisan que los datos son de ejemplo', () => {
+  for (const vista of ['FishermanDashboard', 'CaptainDashboard']) assert.match(leer(`src/components/${vista}.tsx`), /<Ejemplo \/>/);
+  assert.match(leer('src/components/InteractiveMap.tsx'), /No sirve para navegar/);
+});
+
+test('El Guía es el robot original animado, con foto fija y sin frenar la carga de la página', () => {
+  const comp = leer('src/components/Guia.tsx');
+  assert.match(comp, /<img src=\{a\.fijo\}/);
+  assert.match(comp, /prefers-reduced-motion: reduce/);
+  assert.match(comp, /saveData/);
+  assert.match(comp, /IntersectionObserver/);
+  assert.match(comp, /addEventListener\('load'/);
+  assert.match(comp, /muted loop playsInline/);
+  assert.match(comp, /esTransparente/); // nunca un recuadro negro o verde alrededor
+  // 53C0 = marca de canal transparente (AlphaMode) del formato WebM.
+  for (const f of ['guia.webm']) assert.ok(readFileSync(join(raiz, 'public/pagina', f)).includes(Buffer.from([0x53, 0xc0, 0x81, 0x01])), `${f} perdió la transparencia`);
+  const pesos = { 'guia-fijo.webp': 130_000, 'guia-chico-fijo.webp': 25_000, 'guia-cara.webp': 15_000, 'guia.webm': 2_500_000, 'guia-safari.webp': 2_500_000, 'guia-chico.webp': 900_000 };
+  for (const [f, tope] of Object.entries(pesos)) assert.ok(statSync(join(raiz, 'public/pagina', f)).size < tope, `${f} pesa demasiado`);
+});
+
+test('hay un lugar de descarga y un botón en el menú, y no promete una descarga que todavía no existe', () => {
+  assert.match(leer('src/components/DownloadSection.tsx'), /<section id="descarga"/);
+  assert.equal(leer('src/components/Navbar.tsx').match(/href="#descarga"/g)?.length, 2); // computadora y celular
+  const enlace = leer('src/components/comun.tsx').match(/export const GOOGLE_PLAY: string = '([^']*)'/);
+  assert.ok(enlace, 'falta el interruptor GOOGLE_PLAY');
+  // Vacío mientras Google no la publique; después, solo la ficha oficial.
+  assert.ok(['', 'https://play.google.com/store/apps/details?id=com.elguiaya.app'].includes(enlace[1]), `enlace raro: ${enlace[1]}`);
+  assert.match(leer('src/components/DownloadSection.tsx'), /GOOGLE_PLAY\s*\?/);
+  assert.match(codigo(), /Muy pronto en Google Play/);
 });

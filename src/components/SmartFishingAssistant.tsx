@@ -7,36 +7,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Message } from '../types';
 import { Sparkles, MessageCircle, X, Send, Anchor, RefreshCw, Compass, ShieldAlert, Waves, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { Guia } from './Guia';
 
-const FloatingRobot: React.FC<{ size?: number; className?: string; isAnimated?: boolean }> = ({ size = 70, className = '', isAnimated = true }) => {
-  return (
-    <div className={`relative flex flex-col items-center select-none ${className}`} style={{ width: size, height: size + 35 }}>
-      <div className={isAnimated ? "animate-[float_3.5s_ease-in-out_infinite]" : ""}>
-        <img
-          src="/asistente.gif"
-          alt="Asistente"
-          width={size}
-          height={size + 15}
-          className="drop-shadow-[0_12px_24px_rgba(16,185,129,0.25)]"
-          style={{ objectFit: 'contain' }}
-        />
-        <div className="w-[50px] h-[5px] bg-emerald-500/25 rounded-full blur-[2.5px] mx-auto mt-2 animate-[shadowPulse_3.5s_ease-in-out_infinite]" />
-      </div>
-      <style>{`
-        @keyframes float {
-          0% { transform: translateY(0px); }
-          50% { transform: translateY(-12px); }
-          100% { transform: translateY(0px); }
-        }
-        @keyframes shadowPulse {
-          0% { transform: scale(1); opacity: 0.9; }
-          50% { transform: scale(0.7); opacity: 0.45; }
-          100% { transform: scale(1); opacity: 0.9; }
-        }
-      `}</style>
-    </div>
-  );
-};
+const FloatingRobot: React.FC<{ size?: number }> = ({ size = 70 }) => (
+  <span className="block" style={{ width: `${size / 16}rem` }}>
+    <Guia tamano="chico" className="w-full" />
+  </span>
+);
 
 export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -122,6 +99,19 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
     }
   };
 
+  // La página abre la charla desde sus botones, con o sin una pregunta ya hecha.
+  const enviarRef = useRef(handleSendMessage);
+  enviarRef.current = handleSendMessage;
+  useEffect(() => {
+    const abrir = (e: Event) => {
+      setIsOpen(true);
+      const pregunta = (e as CustomEvent<string | undefined>).detail;
+      if (pregunta) void enviarRef.current(pregunta);
+    };
+    window.addEventListener('abrir-el-guia', abrir);
+    return () => window.removeEventListener('abrir-el-guia', abrir);
+  }, []);
+
   const parseMarkdownBold = (text: string) => {
     // Simple parser for **bold** text to render nicely in chatbubble
     const parts = text.split(/(\*\*.*?\*\*)/g);
@@ -134,40 +124,27 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end" id="fishing-ai">
-      
-      {/* Floating Animated Button with Mate-drinking Robot */}
+    <>
+      {/* Botón del robot: en computadora vive en el margen derecho; en el celular, en la barra de abajo. */}
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="flex flex-col items-center group cursor-pointer focus:outline-none transition-all duration-300"
           id="btn-open-assistant"
-          title="Abrir chat con El GuIA"
+          title="Abrir el chat con El GuIA"
+          className="flotante group fixed bottom-0 right-0 z-40 flex lg:flex-col items-center justify-center gap-2 lg:gap-0 cursor-pointer max-lg:bg-cian text-[#00262c] text-base font-bold"
         >
-          {/* Talk bubble tooltip appearing on hover over the floating robot */}
-          <div className="bg-slate-900 border border-slate-800 text-emerald-400 font-extrabold text-[11px] px-3 py-1.5 rounded-xl shadow-lg mb-2 opacity-0 group-hover:opacity-100 transition-all duration-350 select-none flex items-center gap-1.5 filter drop-shadow">
-            <Sparkles className="w-3 h-3 text-yellow-400 animate-pulse" />
-            <span>¿Hablamos de pesca?</span>
-          </div>
-
-          <div className="relative hover:scale-110 active:scale-95 transition-all duration-300">
-            {/* Active signal ping indicator */}
-            <span className="absolute top-2 right-4 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-slate-950 animate-ping z-20" />
-            <span className="absolute top-2 right-4 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-slate-950 z-20" title="En línea" />
-            
-            <FloatingRobot size={84} />
-          </div>
-
-          <span className="mt-1 text-[11px] text-slate-300 font-bold bg-slate-950/80 px-2.5 py-1 rounded-full border border-slate-800/80 group-hover:border-emerald-500/40 transition-colors uppercase tracking-wider select-none shadow">
-            El GuIA Bot
-          </span>
+          <span className="globito max-lg:hidden absolute bottom-full right-3 mb-1 whitespace-nowrap bg-white text-agua text-base font-semibold px-4 py-2 rounded-2xl rounded-br-sm shadow-lg pointer-events-none transition-opacity">¿Hablamos de pesca?</span>
+          <span className="lg:hidden w-14 block"><Guia tamano="chico" className="w-full" /></span>
+          <span className="max-lg:hidden transition-transform group-hover:scale-105"><FloatingRobot size={98} /></span>
+          <span className="lg:text-xs lg:text-white lg:bg-noche lg:border lg:border-slate-600 lg:px-2 lg:py-0.5 lg:rounded-full whitespace-nowrap">El GuIA Bot</span>
         </button>
       )}
 
       {/* Styled Chat window */}
       {isOpen && (
         <div
-          className="w-[340px] sm:w-[410px] h-[550px] bg-slate-900 rounded-2xl shadow-2xl shadow-emerald-950/50 border border-slate-800 flex flex-col justify-between overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-300 relative z-10"
+          className="fixed z-50 bottom-4 max-lg:bottom-20 right-4 w-[min(calc(100vw-2rem),27rem)] h-[min(calc(100svh-7rem),40rem)] max-lg:max-h-[calc(100svh-11rem)] bg-slate-900 rounded-2xl shadow-2xl shadow-emerald-950/50 border border-slate-800 flex flex-col justify-between overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-300"
           id="assistant-chat-window"
         >
           {/* Header */}
@@ -175,14 +152,14 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
             <div className="flex items-center gap-2.5">
               <div className="w-10 h-10 rounded-full bg-emerald-600/10 flex items-center justify-center border border-emerald-500/20 overflow-hidden relative">
                 {/* Miniature animated robot in the title header column */}
-                <FloatingRobot size={120} className="scale-110 translate-y-1" isAnimated={true} />
+                <img src="/pagina/guia-cara.webp" alt="" width={96} height={96} className="w-full h-full" />
               </div>
               <div className="text-left">
                 <div className="flex items-center gap-1.5">
-                  <p className="text-xs font-extrabold text-white leading-none">Asistente El GuIA</p>
-                  <span className="text-[7.5px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1 py-0.2 rounded font-extrabold tracking-wide">IA FLOTANTE</span>
+                  <p className="text-base font-extrabold text-white leading-none">Asistente El GuIA</p>
+                  <span className="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1 py-0.2 rounded font-extrabold tracking-wide">IA FLOTANTE</span>
                 </div>
-                <p className="text-[9px] text-slate-450 mt-0.5">Pesca, carnadas y equipo</p>
+                <p className="text-xs text-slate-450 mt-0.5">Pesca, carnadas y equipo</p>
               </div>
             </div>
             <button
@@ -213,7 +190,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
                 id={`chat-msg-${msg.id}`}
               >
                 {/* Bubble content */}
-                <div className={`p-3 rounded-2xl text-xs leading-relaxed whitespace-pre-wrap shadow ${
+                <div className={`p-3 rounded-2xl text-base leading-relaxed whitespace-pre-wrap shadow ${
                   msg.sender === 'user'
                     ? 'bg-emerald-600 text-white rounded-tr-none font-medium'
                     : 'bg-slate-900 border border-slate-800 text-slate-300 rounded-tl-none font-sans'
@@ -224,14 +201,14 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
                 {/* Sources list */}
                 {msg.sources && msg.sources.length > 0 && (
                   <div className="mt-1.5 flex flex-col gap-1 w-full pl-2" id={`sources-${msg.id}`}>
-                    <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Fuentes de consulta:</p>
+                    <p className="text-xs text-slate-400 uppercase tracking-widest font-bold">Fuentes de consulta:</p>
                     {msg.sources.map((src, i) => (
                       <a
                         key={i}
                         href={src.url}
                         target="_blank"
                         rel="referrer noopener"
-                        className="text-[10px] text-emerald-400 hover:underline flex items-center gap-1 leading-none"
+                        className="text-sm text-emerald-400 hover:underline flex items-center gap-1 leading-none"
                       >
                         ⚓ {src.title}
                       </a>
@@ -240,7 +217,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
                 )}
 
                 {/* Time footer */}
-                <span className="text-[9px] text-slate-500 mt-1 pl-1 flex items-center gap-1">
+                <span className="text-xs text-slate-500 mt-1 pl-1 flex items-center gap-1">
                   {msg.timestamp}
                   {msg.engine && (
                     <span
@@ -264,7 +241,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
             {isLoading && (
               <div className="flex items-center gap-2 bg-slate-900/60 border border-slate-800 p-3 rounded-xl max-w-[200px]" id="chat-loading">
                 <RefreshCw className="w-3.5 h-3.5 text-emerald-400 animate-spin" />
-                <span className="text-[10px] text-slate-400 font-semibold font-sans">El GuIA está pensando...</span>
+                <span className="text-sm text-slate-400 font-semibold font-sans">El GuIA está pensando...</span>
               </div>
             )}
 
@@ -277,7 +254,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
               <button
                 key={i}
                 onClick={() => handleSendMessage(q.prompt)}
-                className="flex-shrink-0 snap-center px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg hover:border-emerald-500/50 hover:bg-slate-900 text-[10px] font-semibold text-slate-300 cursor-pointer transition-colors"
+                className="flex-shrink-0 snap-center px-3 py-1.5 bg-slate-950 border border-slate-800 rounded-lg hover:border-emerald-500/50 hover:bg-slate-900 text-sm font-semibold text-slate-300 cursor-pointer transition-colors"
                 id={`preset-btn-${i}`}
               >
                 {q.label}
@@ -300,7 +277,7 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Preguntar a El GuIA sobre la pesca..."
               maxLength={600}
-              className="flex-1 bg-slate-900 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none"
+              className="flex-1 bg-slate-900 border border-slate-800 hover:border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-base text-white placeholder-slate-500 focus:outline-none"
               id="chat-input-field"
             />
             <button
@@ -315,6 +292,6 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
 
         </div>
       )}
-    </div>
+    </>
   );
 };
