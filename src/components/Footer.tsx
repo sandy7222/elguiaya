@@ -6,7 +6,7 @@ import { GOOGLE_PLAY, WHATSAPP, contarWhatsapp } from './comun';
 
 // Cuando exista cada cuenta, poner la dirección en `url`: el ícono pasa solo a ser un enlace.
 const REDES: { nombre: string; Icono: React.ElementType; url: string }[] = [
-  { nombre: 'Instagram', Icono: Instagram, url: '' },
+  { nombre: 'Instagram', Icono: Instagram, url: 'https://www.instagram.com/elguiaya/' },
   { nombre: 'Facebook', Icono: Facebook, url: 'https://www.facebook.com/profile.php?id=61591316728556' },
   { nombre: 'YouTube', Icono: Youtube, url: '' },
 ];
