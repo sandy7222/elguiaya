@@ -20,6 +20,8 @@ html { font-size: max(16px, 0.8333vw); scroll-behavior: smooth; scroll-padding-t
    en computadora, un margen a cada lado; en pantallas chicas, una barra abajo. */
 :root { --margen: 1rem; --barra-abajo: 4rem; }
 @media (min-width: 64rem) { :root { --margen: 6.25rem; --barra-abajo: 0rem; } }
+/* Desde 1280 px el robot mide 147 px: el margen lo contiene. */
+@media (min-width: 80rem) { :root { --margen: 9.5rem; } }
 .ancho { width: min(100% - 2 * var(--margen), 110rem); margin-inline: auto; }
 body { padding-bottom: var(--barra-abajo); }
 .flotante { width: 50%; height: var(--barra-abajo); }

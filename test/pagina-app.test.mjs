@@ -92,8 +92,12 @@ test('sigue poco expuesta: en español y pidiendo a los buscadores que no la mue
 // El botón flotante de WhatsApp volvió a pedido del dueño (2026-12-25): uno solo, y del lado opuesto al robot.
 test('el robot no tapa la página y hay un solo botón de WhatsApp fijo, del otro lado', () => {
   const chat = leer('src/components/SmartFishingAssistant.tsx');
-  const tamano = Number(chat.match(/<FloatingRobot size=\{(\d+)\} \/>/)?.[1]);
-  assert.ok(tamano > 0 && tamano <= 100, `robot de ${tamano}px`);
+  // Agrandado un 50 % a pedido del dueño (2026-12-25): cada tamaño tiene que entrar en el margen de su pantalla.
+  const tamanos = [...chat.matchAll(/<FloatingRobot size=\{(\d+)\} \/>/g)].map((m) => Number(m[1]));
+  const css = leer('src/index.css');
+  const margenes = ['64rem', '80rem'].map((ancho) => 16 * Number(css.match(new RegExp(`min-width: ${ancho}\\) \\{ :root \\{ --margen: ([\\d.]+)rem`))?.[1]));
+  assert.deepEqual(tamanos, [98, 147]);
+  tamanos.forEach((t, i) => assert.ok(t <= margenes[i], `robot de ${t}px en un margen de ${margenes[i]}px`));
   assert.equal(codigo().match(/whatsapp-float-button/g)?.length, 1);
   assert.match(leer('src/components/WhatsAppButton.tsx'), /flotante fixed bottom-0 left-0/);
   assert.match(chat, /flotante group fixed bottom-0 right-0/);

@@ -136,7 +136,8 @@ export const SmartFishingAssistant: React.FC<{ hidden?: boolean }> = ({ hidden }
         >
           <span className="globito max-lg:hidden absolute bottom-full right-3 mb-1 whitespace-nowrap bg-white text-agua text-base font-semibold px-4 py-2 rounded-2xl rounded-br-sm shadow-lg pointer-events-none transition-opacity">¿Hablamos de pesca?</span>
           <span className="lg:hidden w-14 block"><Guia tamano="chico" className="w-full" /></span>
-          <span className="max-lg:hidden transition-transform group-hover:scale-105"><FloatingRobot size={98} /></span>
+          <span className="max-lg:hidden xl:hidden transition-transform group-hover:scale-105"><FloatingRobot size={98} /></span>
+          <span className="max-xl:hidden transition-transform group-hover:scale-105"><FloatingRobot size={147} /></span>
           <span className="lg:text-xs lg:text-white lg:bg-noche lg:border lg:border-slate-600 lg:px-2 lg:py-0.5 lg:rounded-full whitespace-nowrap">El GuIA Bot</span>
         </button>
       )}
