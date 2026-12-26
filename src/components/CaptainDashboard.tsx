@@ -1,6 +1,7 @@
 // Vista del capitán: armar un presupuesto, como en la página original, con la comisión verdadera (19 %).
 import React, { useState } from 'react';
 import { Anchor, Check } from 'lucide-react';
+import { Radar } from './Radar';
 import { BOTON_CIAN, Celular, Ejemplo, TARJETA, Titulo } from './comun';
 
 const COMISION = 0.19;
@@ -17,8 +18,12 @@ export const CaptainDashboard: React.FC = () => {
     <section id="vista-capitan" className="py-20 bg-agua">
       <div className="ancho grid xl:grid-cols-12 gap-x-8 gap-y-12 items-center">
         <figure className="xl:col-span-5 flex flex-col items-center gap-4 max-xl:order-last">
-          <Celular src="/capturas/capitan-1.jpg" alt="Menú del capitán en la app: identidad, clima, tabla solunar y radar de la zona" />
-          <figcaption className="text-base text-slate-300">Así se ve en la app, con datos de ejemplo</figcaption>
+          <div className="relative">
+            <Celular src="/capturas/capitan-1.jpg" alt="Menú del capitán en la app: identidad, clima, tabla solunar y radar de la zona" />
+            {/* inset-2 = el borde del celular: adentro, los % son los de la captura. */}
+            <span className="absolute inset-2 pointer-events-none"><Radar /></span>
+          </div>
+          <figcaption className="text-base text-slate-300 text-center">Así se ve en la app, con datos de ejemplo.<br />Mapa de Zárate: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a></figcaption>
         </figure>
         <div className="xl:col-span-7">
           <Titulo icono={Anchor} rubro="La vista del capitán" titulo="El precio lo ponés vos">
