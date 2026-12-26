@@ -32,7 +32,7 @@ const codigo = () => archivosDeLaPagina().filter((a) => a.endsWith('.tsx')).map(
 const PROHIBIDO = {
   'la palabra gratis': /gratis|gratuit/i,
   'Sancor': /sancor/i,
-  'cifras inventadas': /150\+|154\b|142\b|342\.800|218\.400/,
+  'cifras inventadas': /150\+|\b154\b|142\b|342\.800|218\.400/,
   'comisión del 10 %': /comisi[oó]n[^.\n]{0,40}\b10 ?%/i,
   'plata retenida o en custodia': /escrow|custodia|retenid/i,
   'SOS o antipánico': /\bSOS\b|antip[aá]nico/i,
@@ -69,6 +69,7 @@ test('dice que está en prueba, muestra Prefectura, WhatsApp, privacidad y la ti
   assert.match(texto, /106/);
   assert.match(texto, /canal 16/i);
   assert.match(texto, /wa\.me\/5491171548464/);
+  assert.match(texto, /WhatsApp 11 7154-8464/, 'el número tiene que leerse, no solo estar en el enlace');
   assert.match(texto, /href="\/privacidad"/);
   assert.match(texto, /https:\/\/www\.elguiaya\.com\//);
 });

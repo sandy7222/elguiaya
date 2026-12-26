@@ -29,7 +29,7 @@ export const Footer: React.FC = () => (
       </nav>
       <div className="xl:col-span-3">
         <h2 className="text-xl font-bold text-white mb-3">Contacto y políticas</h2>
-        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" onClick={contarWhatsapp} className={ENLACE}><MessageCircle className="w-5 h-5 text-menta" aria-hidden /> WhatsApp</a>
+        <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" onClick={contarWhatsapp} className={ENLACE}><MessageCircle className="w-5 h-5 text-menta" aria-hidden /> WhatsApp 11 7154-8464</a>
         <a href="mailto:hola@elguiaya.com" className={ENLACE}><Mail className="w-5 h-5 text-menta" aria-hidden /> hola@elguiaya.com</a>
         <a href="/privacidad" className={ENLACE}><ShieldCheck className="w-5 h-5 text-menta" aria-hidden /> Política de privacidad</a>
       </div>
