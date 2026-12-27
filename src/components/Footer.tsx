@@ -8,7 +8,7 @@ import { GOOGLE_PLAY, WHATSAPP, contarWhatsapp } from './comun';
 const REDES: { nombre: string; Icono: React.ElementType; url: string }[] = [
   { nombre: 'Instagram', Icono: Instagram, url: 'https://www.instagram.com/elguiaya/' },
   { nombre: 'Facebook', Icono: Facebook, url: 'https://www.facebook.com/profile.php?id=61591316728556' },
-  { nombre: 'YouTube', Icono: Youtube, url: '' },
+  { nombre: 'YouTube', Icono: Youtube, url: 'https://www.youtube.com/channel/UCzUy_7MbuWwicn9ywjOvmNw' },
 ];
 const ENLACE = 'flex items-center gap-2 w-fit py-1.5 text-base text-slate-300 hover:text-cian transition-colors';
 const REDONDO = 'w-12 h-12 rounded-full border border-slate-500 flex items-center justify-center text-white';
